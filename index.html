@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Catálogo de peças por categoria.">
+  <meta name="theme-color" content="#f7f6f2">
+  <title>Catálogo de peças | Sexta Santa</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="catalogo.css?v=3">
+  <script type="module" src="catalogo.js?v=4"></script>
+</head>
+<body>
+  <main class="frame">
+    <h1>Catálogo de peças</h1>
+    <nav class="categories" id="categories" aria-label="Categorias"></nav>
+    <section aria-label="Produtos">
+      <div class="toolbar">
+        <div>
+          <h2 id="category-title">Produtos</h2>
+          <p id="product-count" role="status">Carregando catálogo…</p>
+        </div>
+        <div class="stepper" role="group" aria-label="Colunas da grade">
+          <button type="button" id="fewer" aria-label="Diminuir colunas">−</button>
+          <output id="columns" aria-live="polite">1</output>
+          <button type="button" id="more" aria-label="Aumentar colunas">+</button>
+        </div>
+      </div>
+      <div id="products" class="products"></div>
+      <div class="pagination"><button type="button" id="load-more" hidden>Mostrar mais produtos</button></div>
+    </section>
+  </main>
+  <dialog id="photo-dialog" aria-labelledby="photo-title">
+    <div class="dialog-header">
+      <div>
+        <h2 id="photo-title"></h2>
+        <p id="photo-color"></p>
+      </div>
+      <button type="button" class="close" id="close-photo" aria-label="Fechar imagem">×</button>
+    </div>
+    <div class="photo-viewport" id="photo-viewport" tabindex="0" aria-label="Imagem do produto. Role para explorar a imagem ampliada.">
+      <img id="photo-image" alt="">
+      <span class="image-message" hidden>Imagem indisponível</span>
+    </div>
+    <div class="dialog-footer">
+      <div id="photo-colors" class="swatches" role="group" aria-label="Cores da imagem"></div>
+      <div class="stepper" role="group" aria-label="Zoom da imagem">
+        <button type="button" id="zoom-out" aria-label="Reduzir zoom">−</button>
+        <output id="zoom-level" aria-live="polite">100%</output>
+        <button type="button" id="zoom-in" aria-label="Aumentar zoom">+</button>
+      </div>
+    </div>
+  </dialog>
+  <template id="product-card">
+    <article class="product">
+      <button type="button" class="product-photo">
+        <img alt="" loading="lazy" decoding="async">
+        <span class="image-message" hidden>Imagem indisponível</span>
+        <span class="photo-action" aria-hidden="true">↗</span>
+      </button>
+      <div class="product-info">
+        <h3></h3>
+      </div>
+      <div class="swatches" role="group" aria-label="Cores disponíveis"></div>
+    </article>
+  </template>
+</body>
+</html>
