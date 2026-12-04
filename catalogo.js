@@ -1,7 +1,8 @@
 const byId = (id) => document.getElementById(id);
 const grid = byId("products");
 const tabs = byId("categories");
-const loadMore = byId("load-more");
+const catalogEnd = byId("catalog-end");
+const loadStatus = byId("load-status");
 const dialog = byId("photo-dialog");
 const viewport = byId("photo-viewport");
 const mobile = matchMedia("(max-width: 760px)");
@@ -30,6 +31,7 @@ function colorRank(name) {
 
 let allProducts = [];
 let filtered = [];
+let loading = null;
 let offset = 0;
 let columns = 1;
 let zoom = 100;
@@ -158,11 +160,18 @@ function createCard(product) {
   return card;
 }
 
-async function appendPage(focusFirst = false) {
+const endObserver = new IntersectionObserver((entries) => {
+  if (!catalogEnd.hidden && entries.some((entry) => entry.isIntersecting)) appendPage();
+});
+
+async function appendPage() {
   const products = filtered;
+  if (loading === products || offset >= products.length) return;
+  loading = products;
+  endObserver.unobserve(catalogEnd);
   const end = Math.min(offset + pageSize, products.length);
-  loadMore.disabled = true;
-  byId("product-count").textContent = "Carregando produtos...";
+  if (offset) loadStatus.hidden = false;
+  else byId("product-count").textContent = "Carregando produtos...";
   const checked = await Promise.all(products.slice(offset, end).map(productWithPhotos));
   if (products !== filtered) return;
 
@@ -170,16 +179,16 @@ async function appendPage(focusFirst = false) {
   for (const product of checked) {
     if (product) cards.append(createCard(product));
   }
-  const firstNew = cards.querySelector(".product-photo");
   grid.append(cards);
+  loading = null;
   offset = end;
   const shown = grid.childElementCount;
   byId("product-count").textContent = shown
     ? `${shown} ${shown === 1 ? "produto exibido" : "produtos exibidos"}`
     : "Nenhum produto com imagem disponível.";
-  loadMore.hidden = offset === products.length;
-  loadMore.disabled = false;
-  if (focusFirst) firstNew?.focus();
+  loadStatus.hidden = true;
+  catalogEnd.hidden = offset === products.length;
+  if (!catalogEnd.hidden) endObserver.observe(catalogEnd);
 }
 
 function showCategory(category, activeTab) {
@@ -190,7 +199,9 @@ function showCategory(category, activeTab) {
   filtered = allProducts.filter((product) => product.category === category);
   offset = 0;
   grid.replaceChildren();
-  loadMore.hidden = true;
+  endObserver.unobserve(catalogEnd);
+  catalogEnd.hidden = true;
+  loadStatus.hidden = true;
   appendPage();
 }
 
@@ -216,7 +227,6 @@ byId("close-photo").addEventListener("click", () => dialog.close());
 dialog.addEventListener("click", (event) => {
   if (event.target === dialog) dialog.close();
 });
-loadMore.addEventListener("click", () => appendPage(true));
 resetColumns();
 
 try {

@@ -7,8 +7,8 @@
   <meta name="theme-color" content="#f7f6f2">
   <title>Catálogo de peças | Sexta Santa</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="catalogo.css?v=3">
-  <script type="module" src="catalogo.js?v=5"></script>
+  <link rel="stylesheet" href="catalogo.css?v=4">
+  <script type="module" src="catalogo.js?v=6"></script>
 </head>
 <body>
   <main class="frame">
@@ -27,7 +27,12 @@
         </div>
       </div>
       <div id="products" class="products"></div>
-      <div class="pagination"><button type="button" id="load-more" hidden>Mostrar mais produtos</button></div>
+      <div class="pagination" id="catalog-end" hidden>
+        <div id="load-status" class="loading-more" role="status" hidden>
+          <progress aria-hidden="true"></progress>
+          <span>Carregando mais produtos...</span>
+        </div>
+      </div>
     </section>
   </main>
   <dialog id="photo-dialog" aria-labelledby="photo-title">

@@ -31,7 +31,7 @@ h1 { margin: 35px 0 25px; font-size: clamp(2rem, 4.3vw, 3.5rem); line-height: 1;
   background: #fffdf9;
   scrollbar-width: thin;
 }
-.categories button, #load-more {
+.categories button {
   flex: none;
   min-height: 42px;
   padding: 9px 17px;
@@ -47,7 +47,6 @@ h1 { margin: 35px 0 25px; font-size: clamp(2rem, 4.3vw, 3.5rem); line-height: 1;
 .categories button:focus-visible { outline-offset: -4px; }
 .categories button:not([aria-pressed="true"]):hover { background: #f0ebe4; }
 .categories button[aria-pressed="true"] { color: #fff; background: #000; }
-#load-more:hover { border-color: #887d6e; }
 .toolbar { display: flex; align-items: end; justify-content: space-between; gap: 10px; padding: 22px 0 15px; border-top: 1px solid var(--line); }
 .toolbar h2, .dialog-header h2 { margin: 0; font-size: 1.22rem; line-height: 1.2; letter-spacing: -.035em; }
 .toolbar p, .dialog-header p { margin: 4px 0 0; font-size: .85rem; color: var(--muted); }
@@ -127,7 +126,9 @@ h1 { margin: 35px 0 25px; font-size: clamp(2rem, 4.3vw, 3.5rem); line-height: 1;
 }
 .swatch[aria-pressed="true"]::before { outline: 1px solid #22211e; outline-offset: 3px; }
 .swatch:hover::before { border-color: #22211e; }
-.pagination { display: grid; place-items: center; padding: 34px 0 48px; }
+.pagination { display: grid; place-items: center; padding: 16px 0 32px; overflow-anchor: none; }
+.loading-more { display: grid; justify-items: center; gap: 8px; width: min(100%, 260px); color: var(--muted); font-size: .85rem; }
+.loading-more progress { width: 100%; height: 7px; accent-color: var(--accent); }
 
 dialog[open] {
   display: grid;
