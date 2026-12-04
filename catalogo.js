@@ -7,20 +7,26 @@ const viewport = byId("photo-viewport");
 const mobile = matchMedia("(max-width: 760px)");
 const pageSize = 24;
 const imageChecks = new Map();
+// A ordem da paleta é a ordem dos seletores nos cards e na ampliação.
 const colors = {
-  amarelo: "#f3c746",
-  azul: "#2f6fb4",
-  "azul-marinho": "#1f355f",
   branco: "#ffffff",
-  cinza: "#8d9691",
-  marrom: "#79533d",
   "off-white": "#f2eee4",
+  cinza: "#8d9691",
   preto: "#191d1b",
+  marrom: "#79533d",
+  amarelo: "#f3c746",
   rosa: "#e9a0b8",
-  verde: "#3f8f5b",
   vermelho: "#c7423a",
   vinho: "#722d45",
+  verde: "#3f8f5b",
+  azul: "#2f6fb4",
+  "azul-marinho": "#1f355f",
 };
+const colorOrder = new Map(Object.keys(colors).map((name, index) => [name, index]));
+
+function colorRank(name) {
+  return colorOrder.get(name.toLocaleLowerCase("pt-BR")) ?? colorOrder.size;
+}
 
 let allProducts = [];
 let filtered = [];
@@ -46,7 +52,14 @@ async function productWithPhotos(product) {
   const checks = await Promise.all(product.colors.map((color) => imageAvailable(color.image)));
   const availableColors = product.colors.filter((_, index) => checks[index]);
   if (availableColors.length) {
-    return { ...product, colors: availableColors, image: availableColors[0].image };
+    const initialColor = availableColors[0];
+    availableColors.sort((a, b) => colorRank(a.name) - colorRank(b.name) || a.name.localeCompare(b.name, "pt-BR"));
+    return {
+      ...product,
+      colors: availableColors,
+      image: initialColor.image,
+      selectedColor: availableColors.indexOf(initialColor),
+    };
   }
   return await imageAvailable(product.image) ? { ...product, colors: [] } : null;
 }
@@ -129,7 +142,7 @@ function createCard(product) {
   const photo = card.querySelector(".product-photo");
   const image = photo.querySelector("img");
   const swatches = card.querySelector(".swatches");
-  let selected = 0;
+  let selected = product.selectedColor ?? 0;
   card.querySelector("h3").textContent = product.name;
   photo.setAttribute("aria-label", `Ampliar imagem de ${product.name}`);
   const display = (colorIndex) => {
@@ -149,7 +162,7 @@ async function appendPage(focusFirst = false) {
   const products = filtered;
   const end = Math.min(offset + pageSize, products.length);
   loadMore.disabled = true;
-  byId("product-count").textContent = "Verificando imagens…";
+  byId("product-count").textContent = "Carregando produtos...";
   const checked = await Promise.all(products.slice(offset, end).map(productWithPhotos));
   if (products !== filtered) return;
 
